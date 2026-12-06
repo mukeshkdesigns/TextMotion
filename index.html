@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c1c1e" />
+    <title>TextMotion — Free Animated Text Generator & Motion Studio</title>
+    <meta name="description" content="Create studio-grade animated text in your browser. Customize kinetic presets, fonts, timing, and export to GIF, MP4, transparent WebM, or vector Lottie (.json / .lottie) with zero watermarks." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://mukeshkdesigns.com/textmotion/" />
+    <meta property="og:site_name" content="TextMotion by Mukesh K Designs" />
+    <meta property="og:title" content="TextMotion — Free Animated Text Generator & Motion Studio" />
+    <meta property="og:description" content="Design kinetic typography animations and export to GIF, MP4, transparent WebM, and vector Lottie files right in your browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mukeshkdesigns.com/textmotion/" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "TextMotion — Animated Text Generator",
+      "operatingSystem": "All",
+      "applicationCategory": "MultimediaApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free browser-based animated text generator and kinetic typography editor. Export GIF, MP4, transparent WebM, and vector Lottie (.json / .lottie).",
+      "url": "https://mukeshkdesigns.com/textmotion/"
+    }
+    </script>
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('textmotion-theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Deferred 3rd-party scripts (AdSense & Analytics) loaded on interaction or idle fallback -->
+    <script>
+      let thirdPartyLoaded = false;
+      function loadThirdParty() {
+        if (thirdPartyLoaded) return;
+        thirdPartyLoaded = true;
+        ['scroll', 'touchstart', 'mousemove', 'click', 'keydown'].forEach(function(evt) {
+          window.removeEventListener(evt, loadThirdParty);
+        });
+
+        var adsense = document.createElement('script');
+        adsense.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5727264568055843';
+        adsense.async = true;
+        adsense.crossOrigin = 'anonymous';
+        document.body.appendChild(adsense);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-7QKZHLY5HY');
+
+        var ga = document.createElement('script');
+        ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-7QKZHLY5HY';
+        ga.async = true;
+        document.body.appendChild(ga);
+      }
+
+      ['scroll', 'touchstart', 'mousemove', 'click', 'keydown'].forEach(function(evt) {
+        window.addEventListener(evt, loadThirdParty, { passive: true, once: true });
+      });
+      setTimeout(loadThirdParty, 4000);
+    </script>
+  </body>
+</html>
+

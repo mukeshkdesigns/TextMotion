@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mukeshkdesigns.com/textmotion/sitemap.xml
+
