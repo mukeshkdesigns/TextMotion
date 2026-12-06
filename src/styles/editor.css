@@ -474,6 +474,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 10px 16px 0;
   pointer-events: none;
 }
@@ -490,6 +492,48 @@ button {
   font-size: 11.5px;
   color: var(--color-ink-2);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.stage-ratio-pill {
+  padding: 3px 4px 3px 10px;
+  gap: 7px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.stage-ratio-label {
+  font-size: 11px;
+  color: var(--color-ink-3);
+  flex-shrink: 0;
+}
+
+.stage-ratio-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.stage-ratio-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.stage-ratio-btn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-ink-0);
+}
+
+.stage-ratio-btn.active {
+  background: var(--color-accent);
+  color: #ffffff;
 }
 
 .stage-live-dot {
@@ -850,49 +894,6 @@ button {
   color: var(--warning-text);
 }
 
-/* Font Grid */
-.font-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.font-tile {
-  padding: 7px 8px;
-  border-radius: 7px;
-  border: 1px solid var(--color-line);
-  background: var(--color-surface-0);
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transition: border-color 0.14s ease, background 0.14s ease;
-}
-
-.font-tile:hover {
-  border-color: var(--color-line-strong);
-  background: var(--color-surface-2);
-}
-
-.font-tile.active {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.font-tile-sample {
-  font-size: 15px;
-  line-height: 1.2;
-  color: var(--color-ink-0);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.font-tile-label {
-  font-size: 10.5px;
-  color: var(--color-ink-3);
-}
-
 /* Sliders */
 .studio-slider {
   -webkit-appearance: none;
@@ -1107,6 +1108,120 @@ button {
   background: var(--color-surface-0);
   padding: 0 8px;
   font-size: 12px;
+}
+
+/* Custom Studio Dropdown */
+.studio-select {
+  position: relative;
+  width: 100%;
+}
+
+.studio-select-trigger {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-0);
+  color: var(--color-ink-1);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.studio-select-trigger:hover:not(:disabled) {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface-2);
+}
+
+.studio-select-trigger:focus-visible,
+.studio-select-trigger.open {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+
+.studio-select-trigger:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.studio-select-value,
+.studio-select-option-label {
+  min-width: 0;
+  color: var(--color-ink-0);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-select-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.studio-select-meta {
+  font-size: 10.5px;
+  color: var(--color-ink-3);
+}
+
+.studio-select-chevron {
+  color: var(--color-ink-2);
+  transition: transform 0.15s ease;
+}
+
+.studio-select-trigger.open .studio-select-chevron {
+  transform: rotate(180deg);
+}
+
+.studio-select-menu {
+  z-index: 1200;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-1);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-select-option {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-ink-1);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.studio-select-option:hover,
+.studio-select-option.highlighted {
+  background: var(--color-surface-2);
+}
+
+.studio-select-option.active {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.studio-select-check {
+  color: var(--color-accent);
 }
 
 /* Export Modal */

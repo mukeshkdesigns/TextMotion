@@ -12,6 +12,7 @@ import {
   exportWebmBlob,
 } from '../engine/videoExporter.js';
 import { generateLottieJson, exportDotLottieBlob } from '../engine/lottieExporter.js';
+import StudioSelect from './StudioSelect.jsx';
 
 const FORMATS = [
   { id: 'gif', label: 'GIF' },
@@ -222,20 +223,17 @@ export default function ExportModal({ state, customFonts, onClose }) {
                 <div className="field-label-row">
                   <span>Size (longest side)</span>
                 </div>
-                <select
+                <StudioSelect
                   id="export-size-select"
-                  name="exportSize"
-                  className="select-input"
+                  ariaLabel="Export size"
                   value={maxSide}
                   disabled={isExporting}
-                  onChange={(e) => setMaxSide(e.target.value)}
-                >
-                  {SIZES.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
+                  options={SIZES.map((s) => ({
+                    value: s.id,
+                    label: s.label,
+                  }))}
+                  onChange={(val) => setMaxSide(val)}
+                />
               </div>
 
               {(isMp4 || isWebm) && (

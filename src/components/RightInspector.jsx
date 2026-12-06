@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
   AlignLeft,
   AlignCenter,
   AlignRight,
-  Check,
-  ChevronDown,
   Upload,
 } from 'lucide-react';
 import {
@@ -16,6 +14,7 @@ import {
 } from '../engine/presets.js';
 import { BUILTIN_FONTS, resolveFontMeta, resolveSupportedWeight } from '../engine/fonts.js';
 import { computeCanvasDimensions } from '../engine/animator.js';
+import StudioSelect from './StudioSelect.jsx';
 
 const ANCHOR_CELLS = [
   'top-left',
@@ -39,35 +38,13 @@ export default function RightInspector({
   mobileHidden,
 }) {
   const fontInputRef = useRef(null);
-  const fontDropdownRef = useRef(null);
   const textColorInputRef = useRef(null);
   const bgColorInputRef = useRef(null);
-  const [fontMenuOpen, setFontMenuOpen] = useState(false);
 
   const activePreset = ANIMATION_PRESETS.find((p) => p.id === state.styleId) || ANIMATION_PRESETS[0];
   const allFonts = [...BUILTIN_FONTS, ...customFonts];
   const activeFont = resolveFontMeta(state.fontId, customFonts);
   const dims = computeCanvasDimensions(state, customFonts);
-
-  useEffect(() => {
-    if (!fontMenuOpen) return;
-    function handleOutsideClick(e) {
-      if (fontDropdownRef.current && !fontDropdownRef.current.contains(e.target)) {
-        setFontMenuOpen(false);
-      }
-    }
-    function handleKeyDown(e) {
-      if (e.key === 'Escape') {
-        setFontMenuOpen(false);
-      }
-    }
-    document.addEventListener('pointerdown', handleOutsideClick);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handleOutsideClick);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [fontMenuOpen]);
 
   const rawLines = (state.text || '').split('\n');
   const lineCount = Math.min(5, Math.max(1, rawLines.length));
@@ -134,73 +111,28 @@ export default function RightInspector({
             />
           </div>
 
-          <div className="font-dropdown" ref={fontDropdownRef}>
-            <button
-              id="font-family-select"
-              type="button"
-              className={`font-dropdown-trigger${fontMenuOpen ? ' open' : ''}`}
-              aria-haspopup="listbox"
-              aria-expanded={fontMenuOpen}
-              aria-label="Font family"
-              onClick={() => setFontMenuOpen((prev) => !prev)}
-            >
-              <span
-                className="font-dropdown-value"
-                style={{
-                  fontFamily: activeFont.family,
-                  fontWeight: activeFont.defaultWeight,
-                }}
-              >
-                {activeFont.name}
-              </span>
-              <span className="font-dropdown-meta">
-                <span className="font-dropdown-category">{activeFont.category}</span>
-                <ChevronDown size={14} className="font-dropdown-chevron" />
-              </span>
-            </button>
-
-            {fontMenuOpen && (
-              <div
-                className="font-dropdown-menu"
-                role="listbox"
-                aria-label="Font family options"
-              >
-                {allFonts.map((font) => {
-                  const isSelected = font.id === activeFont.id;
-                  return (
-                    <button
-                      key={font.id}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      className={`font-dropdown-option${isSelected ? ' active' : ''}`}
-                      onClick={() => {
-                        onBatchChange({
-                          fontId: font.id,
-                          fontWeight: resolveSupportedWeight(font, state.fontWeight),
-                        });
-                        setFontMenuOpen(false);
-                      }}
-                    >
-                      <span
-                        className="font-dropdown-sample"
-                        style={{
-                          fontFamily: font.family,
-                          fontWeight: font.defaultWeight,
-                        }}
-                      >
-                        {font.name}
-                      </span>
-                      <span className="font-dropdown-meta">
-                        <span className="font-dropdown-category">{font.category}</span>
-                        {isSelected && <Check size={13} className="font-dropdown-check" />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <StudioSelect
+            id="font-family-select"
+            ariaLabel="Font family"
+            value={activeFont.id}
+            options={allFonts.map((font) => ({
+              value: font.id,
+              label: font.name,
+              meta: font.category,
+              style: {
+                fontFamily: font.family,
+                fontWeight: font.defaultWeight,
+              },
+            }))}
+            onChange={(fontId) => {
+              const selected = allFonts.find((f) => f.id === fontId);
+              if (!selected) return;
+              onBatchChange({
+                fontId: selected.id,
+                fontWeight: resolveSupportedWeight(selected, state.fontWeight),
+              });
+            }}
+          />
 
           {activeFont.isJoinedScript && (
             <div className="contextual-banner">
@@ -214,17 +146,15 @@ export default function RightInspector({
             <div className="field-label-row">
               <span>Weight</span>
             </div>
-            <select
+            <StudioSelect
               id="font-weight-select"
-              name="fontWeight"
-              className="select-input"
+              ariaLabel="Font weight"
               value={resolveSupportedWeight(activeFont, state.fontWeight)}
-              onChange={(e) => onChange('fontWeight', Number(e.target.value))}
               disabled={activeFont.weights.length <= 1}
-            >
-              {activeFont.weights.map((w) => (
-                <option key={w} value={w}>
-                  {w === 400
+              options={activeFont.weights.map((w) => ({
+                value: w,
+                label:
+                  w === 400
                     ? 'Regular (400)'
                     : w === 500
                     ? 'Medium (500)'
@@ -236,10 +166,10 @@ export default function RightInspector({
                     ? 'ExtraBold (800)'
                     : w === 900
                     ? 'Black (900)'
-                    : w}
-                </option>
-              ))}
-            </select>
+                    : String(w),
+              }))}
+              onChange={(w) => onChange('fontWeight', Number(w))}
+            />
           </div>
 
           <div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, Repeat, ChevronUp, ChevronDown } from 'lucide-react';
+import { ASPECT_RATIOS } from '../engine/presets.js';
 import {
   computeCanvasDimensions,
   computeLayout,
@@ -19,6 +20,7 @@ export default function CanvasStage({
   onToggleLoop,
   onSeek,
   onUpdateOffset,
+  onChangeAspectRatio,
   mobileHidden,
 }) {
   const viewportRef = useRef(null);
@@ -26,7 +28,6 @@ export default function CanvasStage({
   const dragRef = useRef(null);
 
   const [viewportSize, setViewportSize] = useState({ width: 720, height: 480 });
-  const [zoomMode, setZoomMode] = useState('fit'); // 'fit' | '0.5' | '0.75' | '1'
   const [timelineOpen, setTimelineOpen] = useState(false);
 
   const dims = computeCanvasDimensions(state, customFonts);
@@ -51,13 +52,12 @@ export default function CanvasStage({
     return () => ro.disconnect();
   }, []);
 
-  // Compute display artboard scale
+  // Compute display artboard scale (always fit inside stage viewport)
   const padW = 56;
   const padH = 44;
   const availW = Math.max(160, viewportSize.width - padW);
   const availH = Math.max(140, viewportSize.height - padH);
-  const fitScale = Math.min(availW / dims.width, availH / dims.height, 1);
-  const scale = zoomMode === 'fit' ? fitScale : Math.min(Number(zoomMode), availW / dims.width, availH / dims.height);
+  const scale = Math.min(availW / dims.width, availH / dims.height, 1);
 
   const displayW = Math.max(120, Math.round(dims.width * scale));
   const displayH = Math.max(90, Math.round(dims.height * scale));
@@ -129,28 +129,25 @@ export default function CanvasStage({
           </span>
         </div>
 
-        <div className="stage-hud-pill">
-          <span>Zoom</span>
-          <select
-            id="canvas-zoom-select"
-            name="canvasZoom"
-            value={zoomMode}
-            onChange={(e) => setZoomMode(e.target.value)}
-            aria-label="Canvas zoom"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              outline: 'none',
-              fontSize: '11.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <option value="fit">Fit ({Math.round(scale * 100)}%)</option>
-            <option value="0.5">50%</option>
-            <option value="0.75">75%</option>
-            <option value="1">100%</option>
-          </select>
+        <div className="stage-hud-pill stage-ratio-pill" role="group" aria-label="Canvas size">
+          <span className="stage-ratio-label">Size</span>
+          <div className="stage-ratio-group">
+            {ASPECT_RATIOS.map((r) => {
+              const isActive = state.aspectRatio === r.id;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={`stage-ratio-btn${isActive ? ' active' : ''}`}
+                  onClick={() => onChangeAspectRatio?.(r.id)}
+                  title={r.id === 'fit' ? r.desc : `${r.desc} (${r.width} × ${r.height})`}
+                  aria-pressed={isActive}
+                >
+                  {r.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

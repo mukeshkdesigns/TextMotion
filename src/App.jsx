@@ -297,6 +297,7 @@ export default function App() {
             setCurrentTime(t);
           }}
           onUpdateOffset={handleUpdateOffset}
+          onChangeAspectRatio={(ratioId) => handleFieldChange('aspectRatio', ratioId)}
           mobileHidden={mobilePanel !== 'stage'}
         />
 
