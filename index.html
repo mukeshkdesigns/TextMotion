@@ -44,7 +44,7 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
 
-    <!-- Deferred 3rd-party scripts (AdSense & Analytics) loaded on interaction or idle fallback -->
+    <!-- Deferred 3rd-party scripts (Manual AdSense runtime + Analytics) loaded on interaction or idle fallback -->
     <script>
       let thirdPartyLoaded = false;
       function loadThirdParty() {
@@ -54,11 +54,15 @@
           window.removeEventListener(evt, loadThirdParty);
         });
 
-        var adsense = document.createElement('script');
-        adsense.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5727264568055843';
-        adsense.async = true;
-        adsense.crossOrigin = 'anonymous';
-        document.body.appendChild(adsense);
+        var host = window.location.hostname;
+        if (host !== 'localhost' && host !== '127.0.0.1') {
+          // Load AdSense without ?client= to avoid initializing Auto Ads automatically
+          var adsense = document.createElement('script');
+          adsense.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+          adsense.async = true;
+          adsense.crossOrigin = 'anonymous';
+          document.body.appendChild(adsense);
+        }
 
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}

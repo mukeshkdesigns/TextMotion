@@ -1194,6 +1194,81 @@ button {
   transition: width 0.12s linear;
 }
 
+/* Guard against any domain-level Auto Ads breaking the 100vh studio shell */
+.google-auto-placed {
+  display: none !important;
+}
+
+/* Bottom Slide-Up Manual Ad Dock */
+.slideup-ad-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 54px;
+  width: min(728px, calc(100vw - 610px));
+  min-width: 320px;
+  transform: translate(-50%, calc(100% + 70px));
+  opacity: 0;
+  pointer-events: none;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  z-index: 45;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.slideup-ad-dock.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.slideup-ad-bar {
+  height: 24px;
+  padding: 0 8px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.slideup-ad-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.slideup-ad-close {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--color-ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slideup-ad-close:hover {
+  background: var(--color-surface-3);
+  color: var(--color-ink-0);
+}
+
+.slideup-ad-slot {
+  width: 100%;
+  min-height: 90px;
+  max-height: 100px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Responsive Mobile Support */
 .mobile-panel-bar {
   display: none;
@@ -1229,6 +1304,12 @@ button {
 
   .topbar-center {
     display: none;
+  }
+
+  .slideup-ad-dock {
+    width: calc(100vw - 20px);
+    min-width: 0;
+    bottom: 52px;
   }
 }
 
