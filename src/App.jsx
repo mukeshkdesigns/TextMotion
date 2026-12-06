@@ -5,7 +5,6 @@ import CanvasStage from './components/CanvasStage.jsx';
 import RightInspector from './components/RightInspector.jsx';
 import ExportModal from './components/ExportModal.jsx';
 import ShortcutsModal from './components/ShortcutsModal.jsx';
-import SlideUpAd from './components/SlideUpAd.jsx';
 import { ANIMATION_PRESETS, DEFAULT_PROJECT_STATE } from './engine/presets.js';
 import { ensureFontFaceLoaded, registerCustomFontFile } from './engine/fonts.js';
 import { computeCanvasDimensions, computeLayout, computeTimeline } from './engine/animator.js';
@@ -321,8 +320,6 @@ export default function App() {
       )}
 
       {shortcutsOpen && <ShortcutsModal onClose={() => setShortcutsOpen(false)} />}
-
-      <SlideUpAd slot="6745908570" />
     </div>
   );
 }

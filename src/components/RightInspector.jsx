@@ -1,8 +1,10 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlignLeft,
   AlignCenter,
   AlignRight,
+  Check,
+  ChevronDown,
   Upload,
 } from 'lucide-react';
 import {
@@ -37,13 +39,35 @@ export default function RightInspector({
   mobileHidden,
 }) {
   const fontInputRef = useRef(null);
+  const fontDropdownRef = useRef(null);
   const textColorInputRef = useRef(null);
   const bgColorInputRef = useRef(null);
+  const [fontMenuOpen, setFontMenuOpen] = useState(false);
 
   const activePreset = ANIMATION_PRESETS.find((p) => p.id === state.styleId) || ANIMATION_PRESETS[0];
   const allFonts = [...BUILTIN_FONTS, ...customFonts];
   const activeFont = resolveFontMeta(state.fontId, customFonts);
   const dims = computeCanvasDimensions(state, customFonts);
+
+  useEffect(() => {
+    if (!fontMenuOpen) return;
+    function handleOutsideClick(e) {
+      if (fontDropdownRef.current && !fontDropdownRef.current.contains(e.target)) {
+        setFontMenuOpen(false);
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setFontMenuOpen(false);
+      }
+    }
+    document.addEventListener('pointerdown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [fontMenuOpen]);
 
   const rawLines = (state.text || '').split('\n');
   const lineCount = Math.min(5, Math.max(1, rawLines.length));
@@ -110,34 +134,72 @@ export default function RightInspector({
             />
           </div>
 
-          <div className="font-grid">
-            {allFonts.map((font) => {
-              const isSelected = font.id === activeFont.id;
-              return (
-                <button
-                  key={font.id}
-                  type="button"
-                  className={`font-tile${isSelected ? ' active' : ''}`}
-                  onClick={() => {
-                    onBatchChange({
-                      fontId: font.id,
-                      fontWeight: resolveSupportedWeight(font, state.fontWeight),
-                    });
-                  }}
-                >
-                  <span
-                    className="font-tile-sample"
-                    style={{
-                      fontFamily: font.family,
-                      fontWeight: font.defaultWeight,
-                    }}
-                  >
-                    {font.name}
-                  </span>
-                  <span className="font-tile-label">{font.category}</span>
-                </button>
-              );
-            })}
+          <div className="font-dropdown" ref={fontDropdownRef}>
+            <button
+              id="font-family-select"
+              type="button"
+              className={`font-dropdown-trigger${fontMenuOpen ? ' open' : ''}`}
+              aria-haspopup="listbox"
+              aria-expanded={fontMenuOpen}
+              aria-label="Font family"
+              onClick={() => setFontMenuOpen((prev) => !prev)}
+            >
+              <span
+                className="font-dropdown-value"
+                style={{
+                  fontFamily: activeFont.family,
+                  fontWeight: activeFont.defaultWeight,
+                }}
+              >
+                {activeFont.name}
+              </span>
+              <span className="font-dropdown-meta">
+                <span className="font-dropdown-category">{activeFont.category}</span>
+                <ChevronDown size={14} className="font-dropdown-chevron" />
+              </span>
+            </button>
+
+            {fontMenuOpen && (
+              <div
+                className="font-dropdown-menu"
+                role="listbox"
+                aria-label="Font family options"
+              >
+                {allFonts.map((font) => {
+                  const isSelected = font.id === activeFont.id;
+                  return (
+                    <button
+                      key={font.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      className={`font-dropdown-option${isSelected ? ' active' : ''}`}
+                      onClick={() => {
+                        onBatchChange({
+                          fontId: font.id,
+                          fontWeight: resolveSupportedWeight(font, state.fontWeight),
+                        });
+                        setFontMenuOpen(false);
+                      }}
+                    >
+                      <span
+                        className="font-dropdown-sample"
+                        style={{
+                          fontFamily: font.family,
+                          fontWeight: font.defaultWeight,
+                        }}
+                      >
+                        {font.name}
+                      </span>
+                      <span className="font-dropdown-meta">
+                        <span className="font-dropdown-category">{font.category}</span>
+                        {isSelected && <Check size={13} className="font-dropdown-check" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {activeFont.isJoinedScript && (
