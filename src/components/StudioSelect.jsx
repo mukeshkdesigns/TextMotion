@@ -59,6 +59,10 @@ export default function StudioSelect({
     const gap = 4;
     const margin = 10;
     const maxAllowed = searchable ? 310 : 260;
+    const menuWidth = Math.round(Math.min(rect.width, window.innerWidth - margin * 2));
+    const left = Math.round(
+      Math.max(margin, Math.min(rect.left, window.innerWidth - menuWidth - margin))
+    );
     const spaceBelow = window.innerHeight - rect.bottom - margin;
     const spaceAbove = rect.top - margin;
     const openUpward = spaceBelow < 180 && spaceAbove > spaceBelow;
@@ -70,8 +74,8 @@ export default function StudioSelect({
 
     setMenuStyle({
       position: 'fixed',
-      left: Math.round(rect.left),
-      width: Math.round(rect.width),
+      left,
+      width: menuWidth,
       maxHeight: Math.round(maxHeight),
       ...(openUpward
         ? { bottom: Math.round(window.innerHeight - rect.top + gap) }

@@ -113,7 +113,7 @@ export function computeCanvasDimensions(state, customFonts = []) {
   const ctx = getMeasureCtx();
   const fontMeta = resolveFontMeta(state.fontId, customFonts);
   const weight = resolveSupportedWeight(fontMeta, state.fontWeight);
-  const baseSize = Math.round(130 * (clamp(state.textSizePct, 40, 120) / 100));
+  const baseSize = Math.round(130 * (clamp(state.textSizePct, 25, 200) / 100));
   const lines = getNormalizedLines(state);
   const letterSpacingPx = (state.letterSpacingPct / 100) * baseSize;
   const lineHeightPx = baseSize * (state.lineHeightPct / 100);
@@ -154,7 +154,7 @@ export function computeLayout(state, width, height, customFonts = []) {
     ? 130
     : clamp(shortSide * 0.135, 48, 175);
 
-  let fontSize = baseFontScale * (clamp(state.textSizePct, 40, 120) / 100);
+  let fontSize = baseFontScale * (clamp(state.textSizePct, 25, 200) / 100);
   const letterSpacingFactor = state.letterSpacingPct / 100;
 
   // Auto-fit if text overflows horizontally in fixed ratios
@@ -310,6 +310,9 @@ export function computeTimeline(state, units) {
   else if (styleId === 'elasticScale') baseUnitDur = 0.65 / speed;
   else if (styleId === 'wave') baseUnitDur = 0.36 / speed;
   else if (styleId === 'trackIn') baseUnitDur = 0.52 / speed;
+  else if (styleId === 'swing') baseUnitDur = 0.62 / speed;
+  else if (styleId === 'scramble') baseUnitDur = 0.34 / speed;
+  else if (styleId === 'zoomOut') baseUnitDur = 0.48 / speed;
 
   const inDuration =
     styleId === 'wave'
@@ -399,20 +402,23 @@ function createUnitTextFill(ctx, layout, unit, state) {
   return grad;
 }
 
-function drawUnitText(ctx, unit, letterSpacingPx) {
+function drawUnitText(ctx, unit, letterSpacingPx, overrideText) {
+  const txt = overrideText ?? unit.text;
   const startX = -unit.width / 2;
   const y = unit.baselineY - unit.centerY;
-  if (!letterSpacingPx || unit.text.length <= 1) {
-    ctx.fillText(unit.text, startX, y);
+  if (!letterSpacingPx || txt.length <= 1) {
+    ctx.fillText(txt, startX, y);
     return;
   }
-  const chars = Array.from(unit.text);
+  const chars = Array.from(txt);
   let cx = startX;
   for (let i = 0; i < chars.length; i++) {
     ctx.fillText(chars[i], cx, y);
     cx += ctx.measureText(chars[i]).width + letterSpacingPx;
   }
 }
+
+const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#%&*';
 
 export function renderFrameToCanvas(ctx, width, height, state, timeSec, customFonts = []) {
   ctx.save();
@@ -447,7 +453,11 @@ export function renderFrameToCanvas(ctx, width, height, state, timeSec, customFo
       visibleCount = Math.max(0, Math.round(count * (1 - easeSmooth(outProgress))));
     }
 
-    if (state.textShadow) {
+    if (glowStrength > 0.02) {
+      ctx.shadowColor = state.textColor2 || state.textColor || '#60A5FA';
+      ctx.shadowBlur = layout.fontSize * 0.38 * glowStrength;
+      ctx.shadowOffsetY = 0;
+    } else if (state.textShadow) {
       ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
       ctx.shadowBlur = layout.fontSize * 0.16;
       ctx.shadowOffsetY = layout.fontSize * 0.05;
@@ -500,6 +510,8 @@ export function renderFrameToCanvas(ctx, width, height, state, timeSec, customFo
     let rotDeg = 0;
     let alpha = 1;
     let blurPx = 0;
+    let glowStrength = 0;
+    let overrideText = null;
     let clipLineMask = false;
     let clipSplitMask = 1;
 
@@ -620,6 +632,94 @@ export function renderFrameToCanvas(ctx, width, height, state, timeSec, customFo
         sy *= 1 + eo * 0.3;
         alpha *= 1 - eo;
       }
+    } else if (styleId === 'fadeUp') {
+      const p = applyEasing(rawIn, state.easing);
+      dy = (1 - p) * layout.fontSize * 0.34;
+      alpha = clamp(p, 0, 1);
+      if (inOutPhase) {
+        const eo = easeInSmooth(rawOut);
+        dy -= eo * layout.fontSize * 0.25;
+        alpha *= 1 - eo;
+      }
+    } else if (styleId === 'zoomOut') {
+      const p = applyEasing(rawIn, state.easing);
+      const sc = lerp(1.85, 1, p);
+      sx = sc;
+      sy = sc;
+      alpha = clamp(rawIn * 2.2, 0, 1);
+      if (inOutPhase) {
+        const eo = easeInSmooth(rawOut);
+        const esc = lerp(1, 0.72, eo);
+        sx *= esc;
+        sy *= esc;
+        alpha *= 1 - eo;
+      }
+    } else if (styleId === 'flipIn') {
+      const p = applyEasing(rawIn, state.easing);
+      sy = clamp(p, 0.01, 1.15);
+      rotDeg = lerp(-10, 0, p);
+      alpha = clamp(rawIn * 2.5, 0, 1);
+      if (inOutPhase) {
+        const eo = easeInSmooth(rawOut);
+        sy *= Math.max(0.01, 1 - eo);
+        alpha *= 1 - eo;
+      }
+    } else if (styleId === 'slideLeft') {
+      const p = applyEasing(rawIn, state.easing);
+      dx = (1 - p) * width * 0.14;
+      alpha = clamp(rawIn * 2.4, 0, 1);
+      if (inOutPhase) {
+        const eo = easeInSmooth(rawOut);
+        dx -= eo * width * 0.12;
+        alpha *= 1 - eo;
+      }
+    } else if (styleId === 'swing') {
+      const decay = Math.pow(1 - rawIn, 1.6);
+      rotDeg = Math.sin(rawIn * Math.PI * 3.5) * 28 * decay;
+      dy = (1 - easeSmooth(rawIn)) * layout.fontSize * 0.25;
+      alpha = clamp(rawIn * 3, 0, 1);
+      if (inOutPhase) {
+        const eo = easeInSmooth(rawOut);
+        rotDeg += eo * 18;
+        alpha *= 1 - eo;
+      }
+    } else if (styleId === 'neonPulse') {
+      const p = applyEasing(rawIn, state.easing);
+      const sc = lerp(0.75, 1, p);
+      sx = sc;
+      sy = sc;
+      alpha = clamp(rawIn * 2.5, 0, 1);
+      glowStrength = Math.sin(clamp(rawIn, 0, 1) * Math.PI) * 1.15;
+      if (inOutPhase) {
+        const eo = easeInSmooth(rawOut);
+        alpha *= 1 - eo;
+        glowStrength *= 1 - eo;
+      }
+    } else if (styleId === 'scramble') {
+      alpha = rawIn > 0 ? 1 : 0;
+      if (rawIn > 0 && rawIn < 1) {
+        const step = Math.floor(t * 24) + i * 7;
+        overrideText = Array.from(unit.text)
+          .map((ch, ci) =>
+            ch === ' '
+              ? ' '
+              : SCRAMBLE_GLYPHS[(step + ci * 13) % SCRAMBLE_GLYPHS.length]
+          )
+          .join('');
+      }
+      if (inOutPhase) {
+        alpha *= 1 - easeInSmooth(rawOut);
+      }
+    } else if (styleId === 'dropStagger') {
+      const p = applyEasing(rawIn, state.easing);
+      dy = -(1 - p) * layout.fontSize * 0.95;
+      rotDeg = lerp(8, 0, p);
+      alpha = clamp(rawIn * 2.4, 0, 1);
+      if (inOutPhase) {
+        const eo = easeInSmooth(rawOut);
+        dy += eo * layout.fontSize * 0.6;
+        alpha *= 1 - eo;
+      }
     }
 
     if (alpha <= 0.005 || Math.abs(sx) <= 0.002 || Math.abs(sy) <= 0.002) {
@@ -654,7 +754,11 @@ export function renderFrameToCanvas(ctx, width, height, state, timeSec, customFo
     if (blurPx > 0.3 && typeof ctx.filter === 'string') {
       ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
     }
-    if (state.textShadow) {
+    if (glowStrength > 0.02) {
+      ctx.shadowColor = state.textColor2 || state.textColor || '#60A5FA';
+      ctx.shadowBlur = layout.fontSize * 0.38 * glowStrength;
+      ctx.shadowOffsetY = 0;
+    } else if (state.textShadow) {
       ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
       ctx.shadowBlur = layout.fontSize * 0.16;
       ctx.shadowOffsetY = layout.fontSize * 0.05;
@@ -681,7 +785,7 @@ export function renderFrameToCanvas(ctx, width, height, state, timeSec, customFo
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
 
     ctx.fillStyle = createUnitTextFill(ctx, layout, unit, state);
-    drawUnitText(ctx, unit, layout.letterSpacingPx);
+    drawUnitText(ctx, unit, layout.letterSpacingPx, overrideText);
 
     ctx.restore();
   }

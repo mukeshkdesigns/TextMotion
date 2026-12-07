@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, Repeat, ChevronUp, ChevronDown } from 'lucide-react';
 import { ASPECT_RATIOS } from '../engine/presets.js';
+import StudioSelect from './StudioSelect.jsx';
 import {
   computeCanvasDimensions,
   computeLayout,
@@ -120,34 +121,18 @@ export default function CanvasStage({
   return (
     <main className={`center-stage${mobileHidden ? ' mobile-hidden' : ''}`}>
       <div className="stage-top-hud">
-        <div className="stage-hud-pill">
-          <span className="stage-live-dot" />
-          <span>Preview</span>
-          <span style={{ opacity: 0.45 }}>·</span>
-          <span>
-            {dims.width} × {dims.height}
-          </span>
-        </div>
-
-        <div className="stage-hud-pill stage-ratio-pill" role="group" aria-label="Canvas size">
-          <span className="stage-ratio-label">Size</span>
-          <div className="stage-ratio-group">
-            {ASPECT_RATIOS.map((r) => {
-              const isActive = state.aspectRatio === r.id;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  className={`stage-ratio-btn${isActive ? ' active' : ''}`}
-                  onClick={() => onChangeAspectRatio?.(r.id)}
-                  title={r.id === 'fit' ? r.desc : `${r.desc} (${r.width} × ${r.height})`}
-                  aria-pressed={isActive}
-                >
-                  {r.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="stage-size-dropdown-wrap">
+          <StudioSelect
+            id="canvas-size-select"
+            ariaLabel="Canvas size"
+            value={state.aspectRatio}
+            options={ASPECT_RATIOS.map((r) => ({
+              value: r.id,
+              label: r.label,
+              meta: r.id === 'fit' ? 'Auto' : `${r.width}×${r.height}`,
+            }))}
+            onChange={(ratioId) => onChangeAspectRatio?.(ratioId)}
+          />
         </div>
       </div>
 

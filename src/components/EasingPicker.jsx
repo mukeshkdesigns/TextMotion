@@ -33,19 +33,21 @@ export const FIGMA_EASINGS = [
   },
 ];
 
-function mapCurvePoint(x, y, padX, padY, plotW, plotH) {
-  return [padX + x * plotW, padY + (1 - y) * plotH];
+function mapCurvePoint(x, y, padLeft, padTop, plotW, plotH) {
+  return [padLeft + x * plotW, padTop + (1 - y) * plotH];
 }
 
 function EasingMiniIcon({ easing }) {
   const w = 18;
   const h = 18;
-  const pad = 3;
-  const plot = w - pad * 2;
-  const [x0, y0] = mapCurvePoint(0, 0, pad, pad, plot, plot);
-  const [c1x, c1y] = mapCurvePoint(easing.p1[0], easing.p1[1], pad, pad, plot, plot);
-  const [c2x, c2y] = mapCurvePoint(easing.p2[0], easing.p2[1], pad, pad, plot, plot);
-  const [x1, y1] = mapCurvePoint(1, 1, pad, pad, plot, plot);
+  const padLeft = 3;
+  const padTop = 4;
+  const plotW = w - padLeft * 2;
+  const plotH = h - 7;
+  const [x0, y0] = mapCurvePoint(0, 0, padLeft, padTop, plotW, plotH);
+  const [c1x, c1y] = mapCurvePoint(easing.p1[0], easing.p1[1], padLeft, padTop, plotW, plotH);
+  const [c2x, c2y] = mapCurvePoint(easing.p2[0], easing.p2[1], padLeft, padTop, plotW, plotH);
+  const [x1, y1] = mapCurvePoint(1, 1, padLeft, padTop, plotW, plotH);
 
   return (
     <svg
@@ -67,17 +69,18 @@ function EasingMiniIcon({ easing }) {
 }
 
 function EasingGraphPreview({ easing }) {
-  const w = 240;
-  const h = 112;
-  const padX = 28;
-  const padY = 22;
+  const w = 248;
+  const h = 114;
+  const padX = 24;
+  const padTop = 30;
+  const padBottom = 16;
   const plotW = w - padX * 2;
-  const plotH = h - padY * 2;
+  const plotH = h - padTop - padBottom;
 
-  const [x0, y0] = mapCurvePoint(0, 0, padX, padY, plotW, plotH);
-  const [c1x, c1y] = mapCurvePoint(easing.p1[0], easing.p1[1], padX, padY, plotW, plotH);
-  const [c2x, c2y] = mapCurvePoint(easing.p2[0], easing.p2[1], padX, padY, plotW, plotH);
-  const [x1, y1] = mapCurvePoint(1, 1, padX, padY, plotW, plotH);
+  const [x0, y0] = mapCurvePoint(0, 0, padX, padTop, plotW, plotH);
+  const [c1x, c1y] = mapCurvePoint(easing.p1[0], easing.p1[1], padX, padTop, plotW, plotH);
+  const [c2x, c2y] = mapCurvePoint(easing.p2[0], easing.p2[1], padX, padTop, plotW, plotH);
+  const [x1, y1] = mapCurvePoint(1, 1, padX, padTop, plotW, plotH);
 
   return (
     <div className="figma-easing-graph-card">
@@ -89,14 +92,14 @@ function EasingGraphPreview({ easing }) {
         {/* Subtle 4x4 grid */}
         {[0, 0.25, 0.5, 0.75, 1].map((g) => {
           const gx = padX + g * plotW;
-          const gy = padY + g * plotH;
+          const gy = padTop + g * plotH;
           return (
             <g key={g}>
               <line
                 x1={gx}
-                y1={padY}
+                y1={padTop}
                 x2={gx}
-                y2={padY + plotH}
+                y2={padTop + plotH}
                 stroke="currentColor"
                 strokeOpacity={g === 0 || g === 1 ? 0.16 : 0.07}
                 strokeWidth="1"
@@ -159,8 +162,8 @@ function EasingGraphPreview({ easing }) {
       </svg>
 
       <div className="figma-easing-graph-meta">
-        <span>{easing.label}</span>
-        <code>{easing.bezierText}</code>
+        <span className="figma-easing-graph-name">{easing.label}</span>
+        <code className="figma-easing-graph-code">{easing.bezierText}</code>
       </div>
     </div>
   );
@@ -187,15 +190,24 @@ export default function EasingPicker({ value, onChange, disabled = false }) {
     const rect = trigger.getBoundingClientRect();
     const gap = 4;
     const margin = 10;
-    const estHeight = 290;
+    const menuWidth = Math.round(Math.min(Math.max(rect.width, 248), window.innerWidth - margin * 2));
+    const left = Math.round(
+      Math.max(margin, Math.min(rect.left, window.innerWidth - menuWidth - margin))
+    );
     const spaceBelow = window.innerHeight - rect.bottom - margin;
     const spaceAbove = rect.top - margin;
+    const estHeight = 290;
     const openUpward = spaceBelow < estHeight && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(
+      160,
+      Math.min(340, openUpward ? spaceAbove - gap : spaceBelow - gap)
+    );
 
     setMenuStyle({
       position: 'fixed',
-      left: Math.round(rect.left),
-      width: Math.round(Math.max(rect.width, 248)),
+      left,
+      width: menuWidth,
+      maxHeight: Math.round(maxHeight),
       ...(openUpward
         ? { bottom: Math.round(window.innerHeight - rect.top + gap) }
         : { top: Math.round(rect.bottom + gap) }),
@@ -279,7 +291,10 @@ export default function EasingPicker({ value, onChange, disabled = false }) {
           >
             <EasingGraphPreview easing={previewEasing} />
 
-            <div className="figma-easing-list">
+            <div
+              className="figma-easing-list"
+              onMouseLeave={() => setHoveredId(null)}
+            >
               {FIGMA_EASINGS.map((opt) => {
                 const isSelected = opt.id === activeEasing.id;
                 return (
@@ -290,7 +305,6 @@ export default function EasingPicker({ value, onChange, disabled = false }) {
                     aria-selected={isSelected}
                     className={`studio-select-option${isSelected ? ' active' : ''}`}
                     onMouseEnter={() => setHoveredId(opt.id)}
-                    onMouseLeave={() => setHoveredId(null)}
                     onClick={() => {
                       onChange?.(opt.id);
                       setOpen(false);
@@ -312,4 +326,3 @@ export default function EasingPicker({ value, onChange, disabled = false }) {
     </div>
   );
 }
-

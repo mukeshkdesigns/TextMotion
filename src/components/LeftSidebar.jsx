@@ -91,6 +91,64 @@ function PresetThumbSvg({ id }) {
           <path d="M37 14H49M49 14L45 10M49 14L45 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
+    case 'fadeUp':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <text x="15" y="21" fill="currentColor" fontSize="14" fontWeight="700" opacity="0.28">F</text>
+          <text x="27" y="18" fill="currentColor" fontSize="14" fontWeight="700" opacity="0.65">d</text>
+          <text x="38" y="15" fill="currentColor" fontSize="14" fontWeight="700">e</text>
+        </svg>
+      );
+    case 'zoomOut':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <rect x="14" y="6" width="36" height="16" rx="4" stroke="#007aff" strokeOpacity="0.45" strokeDasharray="2 2" />
+          <text x="23" y="19" fill="currentColor" fontSize="14" fontWeight="800">ZM</text>
+        </svg>
+      );
+    case 'flipIn':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <line x1="12" y1="14" x2="52" y2="14" stroke="#007aff" strokeWidth="1.3" strokeOpacity="0.6" />
+          <text x="21" y="19" fill="currentColor" fontSize="14" fontWeight="800">3D</text>
+        </svg>
+      );
+    case 'slideLeft':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <text x="16" y="19" fill="currentColor" fontSize="14" fontWeight="700">S</text>
+          <path d="M50 14H32M32 14L36 10M32 14L36 18" stroke="#007aff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'swing':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <path d="M22 6C26 20 38 20 42 6" stroke="#007aff" strokeWidth="1.5" strokeDasharray="2.5 2" fill="none" />
+          <text x="25" y="19" fill="currentColor" fontSize="14" fontWeight="800" transform="rotate(-12 32 14)">S</text>
+        </svg>
+      );
+    case 'neonPulse':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <circle cx="32" cy="14" r="10" fill="#007aff" fillOpacity="0.24" />
+          <text x="22" y="19" fill="currentColor" fontSize="14" fontWeight="800">GL</text>
+        </svg>
+      );
+    case 'scramble':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <text x="12" y="19" fill="#007aff" fontSize="13" fontWeight="700" fontFamily="monospace">#9</text>
+          <text x="31" y="19" fill="currentColor" fontSize="13" fontWeight="700" fontFamily="monospace">Ab</text>
+        </svg>
+      );
+    case 'dropStagger':
+      return (
+        <svg width="64" height="28" viewBox="0 0 64 28" fill="none">
+          <path d="M18 6V19M18 19L14 15M18 19L22 15" stroke="#007aff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <text x="28" y="17" fill="currentColor" fontSize="14" fontWeight="700">A</text>
+          <text x="40" y="22" fill="currentColor" fontSize="14" fontWeight="700" opacity="0.7">b</text>
+        </svg>
+      );
     case 'elasticScale':
     default:
       return (

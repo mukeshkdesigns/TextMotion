@@ -16,6 +16,7 @@ import { ALL_CATALOG_FONTS, resolveFontMeta, resolveSupportedWeight } from '../e
 import { computeCanvasDimensions } from '../engine/animator.js';
 import StudioSelect from './StudioSelect.jsx';
 import EasingPicker from './EasingPicker.jsx';
+import SizeComboSelect from './SizeComboSelect.jsx';
 
 export default function RightInspector({
   state,
@@ -196,18 +197,11 @@ export default function RightInspector({
         <div className="inspector-row">
           <div className="field-label-row">
             <span>Text size</span>
-            <span className="field-value">{state.textSizePct}%</span>
           </div>
-          <input
-            id="text-size-slider"
-            name="textSizePct"
-            type="range"
-            className="studio-slider"
-            min={40}
-            max={120}
-            step={1}
+          <SizeComboSelect
+            id="text-size-select"
             value={state.textSizePct}
-            onChange={(e) => onChange('textSizePct', Number(e.target.value))}
+            onChange={(val) => onChange('textSizePct', val)}
           />
         </div>
 

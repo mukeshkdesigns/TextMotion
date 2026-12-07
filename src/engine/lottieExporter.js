@@ -234,8 +234,13 @@ export async function generateLottieJson(state, customFonts = []) {
         opKeys.push(buildKeyframe(unitOutStart, [100], ease));
         opKeys.push(buildKeyframe(outEndFrame, [0], ease));
       }
-    } else if (styleId === 'slideUp' || styleId === 'blurReveal' || styleId === 'splitReveal') {
-      const startY = unit.centerY + layout.lineHeightPx * 0.85;
+    } else if (styleId === 'slideUp' || styleId === 'blurReveal' || styleId === 'splitReveal' || styleId === 'fadeUp' || styleId === 'dropStagger') {
+      const startY =
+        styleId === 'dropStagger'
+          ? unit.centerY - layout.fontSize * 0.9
+          : styleId === 'fadeUp'
+          ? unit.centerY + layout.fontSize * 0.34
+          : unit.centerY + layout.lineHeightPx * 0.85;
       if (startF > 0) {
         posKeys.push(buildVecKeyframe(0, [unit.centerX, startY, 0], ease));
         opKeys.push(buildKeyframe(0, [0], ease));
@@ -248,6 +253,86 @@ export async function generateLottieJson(state, customFonts = []) {
       if (state.animateOut) {
         posKeys.push(buildVecKeyframe(unitOutStart, basePos, ease));
         posKeys.push(buildVecKeyframe(outEndFrame, [unit.centerX, unit.centerY - layout.lineHeightPx * 0.7, 0], ease));
+        opKeys.push(buildKeyframe(unitOutStart, [100], ease));
+        opKeys.push(buildKeyframe(outEndFrame, [0], ease));
+      }
+    } else if (styleId === 'zoomOut') {
+      if (startF > 0) {
+        scaleKeys.push(buildVecKeyframe(0, [185, 185, 100], ease));
+        opKeys.push(buildKeyframe(0, [0], ease));
+      }
+      scaleKeys.push(buildVecKeyframe(startF, [185, 185, 100], ease));
+      scaleKeys.push(buildVecKeyframe(endF, [100, 100, 100], ease));
+      opKeys.push(buildKeyframe(startF, [0], ease));
+      opKeys.push(buildKeyframe(Math.min(endF, startF + 5), [100], ease));
+      if (state.animateOut) {
+        scaleKeys.push(buildVecKeyframe(unitOutStart, [100, 100, 100], ease));
+        scaleKeys.push(buildVecKeyframe(outEndFrame, [72, 72, 100], ease));
+        opKeys.push(buildKeyframe(unitOutStart, [100], ease));
+        opKeys.push(buildKeyframe(outEndFrame, [0], ease));
+      }
+    } else if (styleId === 'flipIn') {
+      if (startF > 0) {
+        scaleKeys.push(buildVecKeyframe(0, [100, 0, 100], ease));
+        opKeys.push(buildKeyframe(0, [0], ease));
+      }
+      scaleKeys.push(buildVecKeyframe(startF, [100, 0, 100], ease));
+      scaleKeys.push(buildVecKeyframe(endF, [100, 100, 100], ease));
+      opKeys.push(buildKeyframe(startF, [0], ease));
+      opKeys.push(buildKeyframe(Math.min(endF, startF + 4), [100], ease));
+      if (state.animateOut) {
+        scaleKeys.push(buildVecKeyframe(unitOutStart, [100, 100, 100], ease));
+        scaleKeys.push(buildVecKeyframe(outEndFrame, [100, 0, 100], ease));
+        opKeys.push(buildKeyframe(unitOutStart, [100], ease));
+        opKeys.push(buildKeyframe(outEndFrame, [0], ease));
+      }
+    } else if (styleId === 'slideLeft') {
+      if (startF > 0) {
+        posKeys.push(buildVecKeyframe(0, [unit.centerX + width * 0.14, unit.centerY, 0], ease));
+        opKeys.push(buildKeyframe(0, [0], ease));
+      }
+      posKeys.push(buildVecKeyframe(startF, [unit.centerX + width * 0.14, unit.centerY, 0], ease));
+      posKeys.push(buildVecKeyframe(endF, basePos, ease));
+      opKeys.push(buildKeyframe(startF, [0], ease));
+      opKeys.push(buildKeyframe(Math.min(endF, startF + 5), [100], ease));
+      if (state.animateOut) {
+        posKeys.push(buildVecKeyframe(unitOutStart, basePos, ease));
+        posKeys.push(buildVecKeyframe(outEndFrame, [unit.centerX - width * 0.12, unit.centerY, 0], ease));
+        opKeys.push(buildKeyframe(unitOutStart, [100], ease));
+        opKeys.push(buildKeyframe(outEndFrame, [0], ease));
+      }
+    } else if (styleId === 'swing') {
+      const m1 = Math.round(startF + (endF - startF) * 0.35);
+      const m2 = Math.round(startF + (endF - startF) * 0.7);
+      rotKeys.push(buildKeyframe(startF, [24], ease));
+      rotKeys.push(buildKeyframe(m1, [-16], ease));
+      rotKeys.push(buildKeyframe(m2, [8], ease));
+      rotKeys.push(buildKeyframe(endF, [0], ease));
+      opKeys.push(buildKeyframe(startF, [0], ease));
+      opKeys.push(buildKeyframe(Math.min(endF, startF + 4), [100], ease));
+      if (state.animateOut) {
+        rotKeys.push(buildKeyframe(unitOutStart, [0], ease));
+        rotKeys.push(buildKeyframe(outEndFrame, [18], ease));
+        opKeys.push(buildKeyframe(unitOutStart, [100], ease));
+        opKeys.push(buildKeyframe(outEndFrame, [0], ease));
+      }
+    } else if (styleId === 'neonPulse') {
+      if (startF > 0) {
+        scaleKeys.push(buildVecKeyframe(0, [75, 75, 100], ease));
+        opKeys.push(buildKeyframe(0, [0], ease));
+      }
+      scaleKeys.push(buildVecKeyframe(startF, [75, 75, 100], ease));
+      scaleKeys.push(buildVecKeyframe(endF, [100, 100, 100], ease));
+      opKeys.push(buildKeyframe(startF, [0], ease));
+      opKeys.push(buildKeyframe(Math.min(endF, startF + 4), [100], ease));
+      if (state.animateOut) {
+        opKeys.push(buildKeyframe(unitOutStart, [100], ease));
+        opKeys.push(buildKeyframe(outEndFrame, [0], ease));
+      }
+    } else if (styleId === 'scramble') {
+      opKeys.push({ t: 0, s: [0], h: 1 });
+      opKeys.push({ t: startF, s: [100], h: 1 });
+      if (state.animateOut) {
         opKeys.push(buildKeyframe(unitOutStart, [100], ease));
         opKeys.push(buildKeyframe(outEndFrame, [0], ease));
       }
