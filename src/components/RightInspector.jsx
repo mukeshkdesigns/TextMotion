@@ -7,13 +7,11 @@ import {
 } from 'lucide-react';
 import {
   ANIMATION_PRESETS,
-  ASPECT_RATIOS,
   TEXT_SWATCHES,
   BG_SOLID_SWATCHES,
   BG_GRADIENTS,
 } from '../engine/presets.js';
 import { ALL_CATALOG_FONTS, resolveFontMeta, resolveSupportedWeight } from '../engine/fonts.js';
-import { computeCanvasDimensions } from '../engine/animator.js';
 import StudioSelect from './StudioSelect.jsx';
 import EasingPicker from './EasingPicker.jsx';
 import SizeComboSelect from './SizeComboSelect.jsx';
@@ -34,7 +32,6 @@ export default function RightInspector({
   const activePreset = ANIMATION_PRESETS.find((p) => p.id === state.styleId) || ANIMATION_PRESETS[0];
   const allFonts = [...ALL_CATALOG_FONTS, ...customFonts];
   const activeFont = resolveFontMeta(state.fontId, customFonts);
-  const dims = computeCanvasDimensions(state, customFonts);
 
   const rawLines = (state.text || '').split('\n');
   const lineCount = Math.min(5, Math.max(1, rawLines.length));
@@ -368,34 +365,8 @@ export default function RightInspector({
         </div>
       </section>
 
-      {/* CANVAS & LOOK SECTION */}
+      {/* COLORS & BACKGROUND SECTION */}
       <section className="inspector-section">
-        <h2 className="section-heading">
-          <span>Canvas &amp; Look</span>
-        </h2>
-
-        <div className="inspector-row">
-          <div className="field-label-row">
-            <span>Frame</span>
-            <span className="field-value">
-              {dims.width} × {dims.height} px
-            </span>
-          </div>
-          <div className="ratio-grid">
-            {ASPECT_RATIOS.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                className={`ratio-tile${state.aspectRatio === r.id ? ' active' : ''}`}
-                onClick={() => onChange('aspectRatio', r.id)}
-                title={r.desc}
-              >
-                <span>{r.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className="inspector-row">
           <div className="field-label-row">
             <span>Text color</span>

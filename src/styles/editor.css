@@ -905,37 +905,6 @@ button {
   transform: translateX(15px);
 }
 
-/* Aspect Ratio Tiles */
-.ratio-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.ratio-tile {
-  padding: 6px 4px;
-  border-radius: 7px;
-  border: 1px solid var(--color-line);
-  background: var(--color-surface-0);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--color-ink-2);
-}
-
-.ratio-tile:hover {
-  border-color: var(--color-line-strong);
-}
-
-.ratio-tile.active {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-ink-0);
-}
-
 /* Swatches */
 .swatch-row {
   display: flex;
