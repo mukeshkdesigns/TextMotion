@@ -1449,6 +1449,197 @@ button {
   font-weight: 600;
 }
 
+/* Animos-style Color Panel */
+.animos-color-trigger-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.animos-swatch-trigger {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line-strong);
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.animos-swatch-trigger:hover,
+.animos-swatch-trigger.open {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+
+.animos-swatch-checker {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+  background-color: var(--checker-b);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+}
+
+.animos-swatch-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.animos-color-popover {
+  z-index: 1250;
+  border-radius: 10px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-1);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  user-select: none;
+}
+
+.animos-sv-field {
+  position: relative;
+  width: 100%;
+  height: 152px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.animos-sv-white {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #ffffff, transparent);
+}
+
+.animos-sv-black {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #000000, transparent);
+}
+
+.animos-sv-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.animos-sliders-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.animos-hue-bar {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  background: linear-gradient(
+    to right,
+    #ff0000 0%,
+    #ffff00 17%,
+    #00ff00 33%,
+    #00ffff 50%,
+    #0000ff 67%,
+    #ff00ff 83%,
+    #ff0000 100%
+  );
+  cursor: pointer;
+  touch-action: none;
+}
+
+.animos-alpha-bar {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  background-image:
+    linear-gradient(45deg, #b8b8be 25%, transparent 25%),
+    linear-gradient(-45deg, #b8b8be 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #b8b8be 75%),
+    linear-gradient(-45deg, transparent 75%, #b8b8be 75%);
+  background-color: #ffffff;
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.animos-alpha-gradient {
+  position: absolute;
+  inset: 0;
+}
+
+.animos-bar-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.animos-color-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--color-surface-1);
+  border-top: 1px solid var(--color-line);
+}
+
+.animos-format-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-0);
+  color: var(--color-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.animos-format-btn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-ink-0);
+}
+
+.animos-code-input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-0);
+  color: var(--color-ink-0);
+  font-size: 11.5px;
+  font-family: "JetBrains Mono", monospace;
+  text-align: center;
+  outline: none;
+  user-select: text;
+}
+
+.animos-code-input:focus {
+  border-color: var(--color-accent);
+}
+
 /* Export Modal */
 .modal-backdrop {
   position: fixed;

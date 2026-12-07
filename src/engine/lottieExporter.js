@@ -8,17 +8,23 @@ import {
 import { loadOpentypeFont } from './fonts.js';
 
 function hexToLottieRgb(hex) {
-  const clean = (hex || '#ffffff').replace('#', '').trim();
-  const full =
-    clean.length === 3
-      ? clean
-          .split('')
-          .map((c) => c + c)
-          .join('')
-      : clean.padEnd(6, '0').slice(0, 6);
-  const n = parseInt(full, 16);
+  let clean = (hex || '#ffffff').replace('#', '').trim();
+  if (clean.length === 3 || clean.length === 4) {
+    clean = clean
+      .split('')
+      .map((c) => c + c)
+      .join('');
+  }
+  const rgbHex = clean.padEnd(6, '0').slice(0, 6);
+  const n = parseInt(rgbHex, 16);
   if (Number.isNaN(n)) return [1, 1, 1, 1];
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, 1];
+  const alpha = clean.length >= 8 ? parseInt(clean.slice(6, 8), 16) / 255 : 1;
+  return [
+    ((n >> 16) & 255) / 255,
+    ((n >> 8) & 255) / 255,
+    (n & 255) / 255,
+    Number.isNaN(alpha) ? 1 : alpha,
+  ];
 }
 
 // Convert opentype.Path commands into Lottie shape contours centered around (originX, originY)

@@ -17,6 +17,7 @@ import { computeCanvasDimensions } from '../engine/animator.js';
 import StudioSelect from './StudioSelect.jsx';
 import EasingPicker from './EasingPicker.jsx';
 import SizeComboSelect from './SizeComboSelect.jsx';
+import ColorPicker from './ColorPicker.jsx';
 
 export default function RightInspector({
   state,
@@ -29,8 +30,6 @@ export default function RightInspector({
   mobileHidden,
 }) {
   const fontInputRef = useRef(null);
-  const textColorInputRef = useRef(null);
-  const bgColorInputRef = useRef(null);
 
   const activePreset = ANIMATION_PRESETS.find((p) => p.id === state.styleId) || ANIMATION_PRESETS[0];
   const allFonts = [...ALL_CATALOG_FONTS, ...customFonts];
@@ -400,14 +399,12 @@ export default function RightInspector({
         <div className="inspector-row">
           <div className="field-label-row">
             <span>Text color</span>
-            <input
-              id="text-hex-input"
-              name="textColorHex"
-              type="text"
-              className="hex-chip"
+            <ColorPicker
+              id="text-color-picker"
+              ariaLabel="Text color"
+              showHexChip
               value={state.textColor}
-              onChange={(e) => onChange('textColor', e.target.value)}
-              aria-label="Text hex color"
+              onChange={(val) => onChange('textColor', val)}
             />
           </div>
           <div className="swatch-row">
@@ -422,22 +419,6 @@ export default function RightInspector({
                 aria-label={sw.label}
               />
             ))}
-            <button
-              type="button"
-              className="swatch-btn swatch-rainbow"
-              onClick={() => textColorInputRef.current?.click()}
-              title="Custom text color"
-              aria-label="Custom text color"
-            />
-            <input
-              id="text-color-picker"
-              name="textColorPicker"
-              ref={textColorInputRef}
-              type="color"
-              value={state.textColor}
-              onChange={(e) => onChange('textColor', e.target.value)}
-              style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: 0, height: 0 }}
-            />
           </div>
 
           <div className="toggle-row" style={{ marginTop: 8 }}>
@@ -455,34 +436,30 @@ export default function RightInspector({
 
           {state.textGradientEnabled && (
             <div className="text-gradient-row">
-              <label className="text-gradient-stop">
-                <input
+              <div className="text-gradient-stop">
+                <ColorPicker
                   id="text-color-1-picker"
-                  name="textColor"
-                  type="color"
+                  ariaLabel="First gradient text color"
                   value={state.textColor}
-                  onChange={(e) => onChange('textColor', e.target.value)}
-                  aria-label="First gradient text color"
+                  onChange={(val) => onChange('textColor', val)}
                 />
                 <span>Start</span>
-              </label>
+              </div>
               <div
                 className="text-gradient-preview"
                 style={{
                   background: `linear-gradient(90deg, ${state.textColor}, ${state.textColor2})`,
                 }}
               />
-              <label className="text-gradient-stop">
-                <input
+              <div className="text-gradient-stop">
+                <ColorPicker
                   id="text-color-2-picker"
-                  name="textColor2"
-                  type="color"
+                  ariaLabel="Second gradient text color"
                   value={state.textColor2}
-                  onChange={(e) => onChange('textColor2', e.target.value)}
-                  aria-label="Second gradient text color"
+                  onChange={(val) => onChange('textColor2', val)}
                 />
                 <span>End</span>
-              </label>
+              </div>
             </div>
           )}
         </div>
@@ -490,9 +467,19 @@ export default function RightInspector({
         <div className="inspector-row">
           <div className="field-label-row">
             <span>Background</span>
-            <span className="field-value" style={{ textTransform: 'capitalize' }}>
-              {state.bgType === 'transparent' ? 'Transparent' : state.bgType === 'solid' ? state.bgColor : 'Gradient'}
-            </span>
+            {state.bgType === 'solid' ? (
+              <ColorPicker
+                id="bg-color-picker"
+                ariaLabel="Background color"
+                showHexChip
+                value={state.bgColor}
+                onChange={(val) => onChange('bgColor', val)}
+              />
+            ) : (
+              <span className="field-value" style={{ textTransform: 'capitalize' }}>
+                {state.bgType === 'transparent' ? 'Transparent' : 'Gradient'}
+              </span>
+            )}
           </div>
 
           <div className="segmented-control" style={{ marginBottom: 8 }}>
@@ -525,22 +512,6 @@ export default function RightInspector({
                   aria-label={sw.label}
                 />
               ))}
-              <button
-                type="button"
-                className="swatch-btn swatch-rainbow"
-                onClick={() => bgColorInputRef.current?.click()}
-                title="Custom background color"
-                aria-label="Custom background color"
-              />
-              <input
-                id="bg-color-picker"
-                name="bgColorPicker"
-                ref={bgColorInputRef}
-                type="color"
-                value={state.bgColor}
-                onChange={(e) => onChange('bgColor', e.target.value)}
-                style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: 0, height: 0 }}
-              />
             </div>
           )}
 
@@ -567,28 +538,24 @@ export default function RightInspector({
                 ))}
               </div>
               <div className="two-col-grid">
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--color-ink-2)' }}>
-                  <input
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--color-ink-2)' }}>
+                  <ColorPicker
                     id="bg-grad-from-picker"
-                    name="bgGradFrom"
-                    type="color"
+                    ariaLabel="Gradient start color"
                     value={state.bgGradFrom}
-                    onChange={(e) => onBatchChange({ bgGradientId: 'custom', bgGradFrom: e.target.value })}
-                    style={{ width: 22, height: 22, border: 'none', background: 'transparent', padding: 0 }}
+                    onChange={(val) => onBatchChange({ bgGradientId: 'custom', bgGradFrom: val })}
                   />
                   <span>From</span>
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--color-ink-2)' }}>
-                  <input
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--color-ink-2)' }}>
+                  <ColorPicker
                     id="bg-grad-to-picker"
-                    name="bgGradTo"
-                    type="color"
+                    ariaLabel="Gradient end color"
                     value={state.bgGradTo}
-                    onChange={(e) => onBatchChange({ bgGradientId: 'custom', bgGradTo: e.target.value })}
-                    style={{ width: 22, height: 22, border: 'none', background: 'transparent', padding: 0 }}
+                    onChange={(val) => onBatchChange({ bgGradientId: 'custom', bgGradTo: val })}
                   />
                   <span>To</span>
-                </label>
+                </div>
               </div>
             </div>
           )}
