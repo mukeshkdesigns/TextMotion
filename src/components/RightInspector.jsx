@@ -12,21 +12,10 @@ import {
   BG_SOLID_SWATCHES,
   BG_GRADIENTS,
 } from '../engine/presets.js';
-import { BUILTIN_FONTS, resolveFontMeta, resolveSupportedWeight } from '../engine/fonts.js';
+import { ALL_CATALOG_FONTS, resolveFontMeta, resolveSupportedWeight } from '../engine/fonts.js';
 import { computeCanvasDimensions } from '../engine/animator.js';
 import StudioSelect from './StudioSelect.jsx';
-
-const ANCHOR_CELLS = [
-  'top-left',
-  'top-center',
-  'top-right',
-  'center-left',
-  'center',
-  'center-right',
-  'bottom-left',
-  'bottom-center',
-  'bottom-right',
-];
+import EasingPicker from './EasingPicker.jsx';
 
 export default function RightInspector({
   state,
@@ -34,6 +23,7 @@ export default function RightInspector({
   onChange,
   onBatchChange,
   onUploadFont,
+  onAddGoogleFont,
   textAreaRef,
   mobileHidden,
 }) {
@@ -42,7 +32,7 @@ export default function RightInspector({
   const bgColorInputRef = useRef(null);
 
   const activePreset = ANIMATION_PRESETS.find((p) => p.id === state.styleId) || ANIMATION_PRESETS[0];
-  const allFonts = [...BUILTIN_FONTS, ...customFonts];
+  const allFonts = [...ALL_CATALOG_FONTS, ...customFonts];
   const activeFont = resolveFontMeta(state.fontId, customFonts);
   const dims = computeCanvasDimensions(state, customFonts);
 
@@ -115,10 +105,14 @@ export default function RightInspector({
             id="font-family-select"
             ariaLabel="Font family"
             value={activeFont.id}
+            searchable
+            searchPlaceholder="Search fonts or Google Fonts..."
+            customSearchActionLabel={(q) => `Load "${q}" from Google Fonts`}
+            onCustomSearchAction={onAddGoogleFont}
             options={allFonts.map((font) => ({
               value: font.id,
               label: font.name,
-              meta: font.category,
+              meta: font.isGoogle ? `Google · ${font.category}` : font.category,
               style: {
                 fontFamily: font.family,
                 fontWeight: font.defaultWeight,
@@ -255,67 +249,32 @@ export default function RightInspector({
           </div>
         </div>
 
-        <div className="inspector-row" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ flex: 1 }}>
-            <div className="toggle-row" style={{ marginBottom: 8 }}>
-              <span style={{ fontSize: 12, color: 'var(--color-ink-2)' }}>Uppercase</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={state.uppercase}
-                className={`switch-btn${state.uppercase ? ' checked' : ''}`}
-                onClick={() => onChange('uppercase', !state.uppercase)}
-              >
-                <span className="switch-knob" />
-              </button>
-            </div>
-            <div className="toggle-row">
-              <span style={{ fontSize: 12, color: 'var(--color-ink-2)' }}>Drop shadow</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={state.textShadow}
-                className={`switch-btn${state.textShadow ? ' checked' : ''}`}
-                onClick={() => onChange('textShadow', !state.textShadow)}
-              >
-                <span className="switch-knob" />
-              </button>
-            </div>
+        <div className="inspector-row two-col-grid" style={{ alignItems: 'center' }}>
+          <div className="toggle-row">
+            <span style={{ fontSize: 12, color: 'var(--color-ink-2)' }}>All caps</span>
+            <button
+              type="button"
+              className={`ps-caps-btn${state.uppercase ? ' active' : ''}`}
+              aria-pressed={state.uppercase}
+              title="All Caps (Uppercase) — Photoshop style"
+              aria-label="All Caps (Uppercase)"
+              onClick={() => onChange('uppercase', !state.uppercase)}
+            >
+              <span className="ps-caps-glyph">TT</span>
+            </button>
           </div>
 
-          <div>
-            <div className="field-label-row" style={{ marginBottom: 4 }}>
-              <span>Anchor</span>
-              {(state.offsetX !== 0 || state.offsetY !== 0) && (
-                <button
-                  type="button"
-                  onClick={() => onBatchChange({ offsetX: 0, offsetY: 0 })}
-                  style={{
-                    border: 'none',
-                    background: 'transparent',
-                    color: 'var(--color-accent)',
-                    fontSize: 10.5,
-                    padding: 0,
-                  }}
-                >
-                  Center
-                </button>
-              )}
-            </div>
-            <div className="anchor-grid" aria-label="Position anchor grid">
-              {ANCHOR_CELLS.map((cell) => (
-                <button
-                  key={cell}
-                  type="button"
-                  className={`anchor-cell${state.anchor === cell ? ' active' : ''}`}
-                  onClick={() => onBatchChange({ anchor: cell, offsetX: 0, offsetY: 0 })}
-                  title={`Snap to ${cell.replace('-', ' ')}`}
-                  aria-label={`Snap to ${cell.replace('-', ' ')}`}
-                >
-                  <span className="anchor-cell-dot" />
-                </button>
-              ))}
-            </div>
+          <div className="toggle-row">
+            <span style={{ fontSize: 12, color: 'var(--color-ink-2)' }}>Drop shadow</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={state.textShadow}
+              className={`switch-btn${state.textShadow ? ' checked' : ''}`}
+              onClick={() => onChange('textShadow', !state.textShadow)}
+            >
+              <span className="switch-knob" />
+            </button>
           </div>
         </div>
       </section>
@@ -366,24 +325,11 @@ export default function RightInspector({
           <div className="field-label-row">
             <span>Easing</span>
           </div>
-          <div className="segmented-control">
-            {[
-              { id: 'smooth', label: 'Smooth' },
-              { id: 'snappy', label: 'Snappy' },
-              { id: 'linear', label: 'Linear' },
-            ].map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                disabled={!activePreset.supportsEasing}
-                className={`segmented-btn${state.easing === opt.id ? ' active' : ''}`}
-                onClick={() => onChange('easing', opt.id)}
-                style={!activePreset.supportsEasing ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <EasingPicker
+            value={state.easing}
+            disabled={!activePreset.supportsEasing}
+            onChange={(easingId) => onChange('easing', easingId)}
+          />
           {!activePreset.supportsEasing && (
             <div className="helper-note">
               This style uses its own physics timing, so easing does not change it.
@@ -502,8 +448,37 @@ export default function RightInspector({
 
           <div className="toggle-row" style={{ marginTop: 8 }}>
             <span style={{ fontSize: 12, color: 'var(--color-ink-2)' }}>Gradient text fill</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {state.textGradientEnabled && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={state.textGradientEnabled}
+              className={`switch-btn${state.textGradientEnabled ? ' checked' : ''}`}
+              onClick={() => onChange('textGradientEnabled', !state.textGradientEnabled)}
+            >
+              <span className="switch-knob" />
+            </button>
+          </div>
+
+          {state.textGradientEnabled && (
+            <div className="text-gradient-row">
+              <label className="text-gradient-stop">
+                <input
+                  id="text-color-1-picker"
+                  name="textColor"
+                  type="color"
+                  value={state.textColor}
+                  onChange={(e) => onChange('textColor', e.target.value)}
+                  aria-label="First gradient text color"
+                />
+                <span>Start</span>
+              </label>
+              <div
+                className="text-gradient-preview"
+                style={{
+                  background: `linear-gradient(90deg, ${state.textColor}, ${state.textColor2})`,
+                }}
+              />
+              <label className="text-gradient-stop">
                 <input
                   id="text-color-2-picker"
                   name="textColor2"
@@ -511,20 +486,11 @@ export default function RightInspector({
                   value={state.textColor2}
                   onChange={(e) => onChange('textColor2', e.target.value)}
                   aria-label="Second gradient text color"
-                  style={{ width: 22, height: 22, border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}
                 />
-              )}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={state.textGradientEnabled}
-                className={`switch-btn${state.textGradientEnabled ? ' checked' : ''}`}
-                onClick={() => onChange('textGradientEnabled', !state.textGradientEnabled)}
-              >
-                <span className="switch-knob" />
-              </button>
+                <span>End</span>
+              </label>
             </div>
-          </div>
+          )}
         </div>
 
         <div className="inspector-row">
@@ -632,24 +598,6 @@ export default function RightInspector({
               </div>
             </div>
           )}
-        </div>
-
-        <div className="inspector-row">
-          <div className="field-label-row">
-            <span>Frame rate</span>
-          </div>
-          <div className="segmented-control">
-            {[30, 60].map((fpsVal) => (
-              <button
-                key={fpsVal}
-                type="button"
-                className={`segmented-btn${state.fps === fpsVal ? ' active' : ''}`}
-                onClick={() => onChange('fps', fpsVal)}
-              >
-                {fpsVal} fps
-              </button>
-            ))}
-          </div>
         </div>
       </section>
     </aside>

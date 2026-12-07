@@ -184,13 +184,127 @@ export const BUILTIN_FONTS = [
   },
 ];
 
+function makeGoogleFont(
+  name,
+  category,
+  weights = [400, 500, 600, 700],
+  defaultWeight = 700,
+  isJoinedScript = false
+) {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const fallback =
+    category === 'Serif'
+      ? 'serif'
+      : category === 'Mono'
+      ? 'monospace'
+      : category === 'Script'
+      ? 'cursive'
+      : 'sans-serif';
+  return {
+    id: slug,
+    name: name.trim(),
+    family: `"${name.trim()}", ${fallback}`,
+    category,
+    weights,
+    defaultWeight: weights.includes(defaultWeight) ? defaultWeight : weights[0],
+    isJoinedScript,
+    isGoogle: true,
+  };
+}
+
+export const GOOGLE_FONTS = [
+  // Sans
+  makeGoogleFont('Roboto', 'Sans', [400, 500, 700, 900], 700),
+  makeGoogleFont('Open Sans', 'Sans', [400, 500, 600, 700, 800], 700),
+  makeGoogleFont('Lato', 'Sans', [400, 700, 900], 700),
+  makeGoogleFont('Nunito', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Raleway', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Work Sans', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('DM Sans', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Plus Jakarta Sans', 'Sans', [400, 500, 600, 700, 800], 700),
+  makeGoogleFont('Manrope', 'Sans', [400, 500, 600, 700, 800], 700),
+  makeGoogleFont('Outfit', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Urbanist', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Sora', 'Sans', [400, 500, 600, 700, 800], 700),
+  makeGoogleFont('Lexend', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Rubik', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Barlow', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Mulish', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Quicksand', 'Sans', [400, 500, 600, 700], 700),
+  makeGoogleFont('Josefin Sans', 'Sans', [400, 500, 600, 700], 700),
+  makeGoogleFont('Karla', 'Sans', [400, 500, 600, 700, 800], 700),
+  makeGoogleFont('Figtree', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Kanit', 'Sans', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Titillium Web', 'Sans', [400, 600, 700, 900], 700),
+
+  // Serif
+  makeGoogleFont('Merriweather', 'Serif', [400, 700, 900], 700),
+  makeGoogleFont('Lora', 'Serif', [400, 500, 600, 700], 700),
+  makeGoogleFont('PT Serif', 'Serif', [400, 700], 700),
+  makeGoogleFont('Libre Baskerville', 'Serif', [400, 700], 700),
+  makeGoogleFont('Cormorant Garamond', 'Serif', [400, 500, 600, 700], 700),
+  makeGoogleFont('DM Serif Display', 'Serif', [400], 400),
+  makeGoogleFont('Fraunces', 'Serif', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Cinzel', 'Serif', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Bodoni Moda', 'Serif', [400, 500, 600, 700, 800, 900], 700),
+
+  // Display
+  makeGoogleFont('Abril Fatface', 'Display', [400], 400),
+  makeGoogleFont('Righteous', 'Display', [400], 400),
+  makeGoogleFont('Permanent Marker', 'Display', [400], 400),
+  makeGoogleFont('Alfa Slab One', 'Display', [400], 400),
+  makeGoogleFont('Titan One', 'Display', [400], 400),
+  makeGoogleFont('Bangers', 'Display', [400], 400),
+  makeGoogleFont('Luckiest Guy', 'Display', [400], 400),
+  makeGoogleFont('Bungee', 'Display', [400], 400),
+  makeGoogleFont('Archivo Black', 'Display', [400], 400),
+  makeGoogleFont('Russo One', 'Display', [400], 400),
+  makeGoogleFont('Chakra Petch', 'Display', [400, 500, 600, 700], 700),
+  makeGoogleFont('Orbitron', 'Display', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('Audiowide', 'Display', [400], 400),
+  makeGoogleFont('Press Start 2P', 'Display', [400], 400),
+
+  // Script & Handwriting
+  makeGoogleFont('Caveat', 'Script', [400, 500, 600, 700], 700, false),
+  makeGoogleFont('Dancing Script', 'Script', [400, 500, 600, 700], 700, true),
+  makeGoogleFont('Great Vibes', 'Script', [400], 400, true),
+  makeGoogleFont('Lobster', 'Script', [400], 400, true),
+  makeGoogleFont('Satisfy', 'Script', [400], 400, true),
+  makeGoogleFont('Sacramento', 'Script', [400], 400, true),
+  makeGoogleFont('Courgette', 'Script', [400], 400, true),
+  makeGoogleFont('Kaushan Script', 'Script', [400], 400, true),
+  makeGoogleFont('Indie Flower', 'Script', [400], 400, false),
+  makeGoogleFont('Shadows Into Light', 'Script', [400], 400, false),
+
+  // Monospace
+  makeGoogleFont('Fira Code', 'Mono', [400, 500, 600, 700], 700),
+  makeGoogleFont('Source Code Pro', 'Mono', [400, 500, 600, 700, 800, 900], 700),
+  makeGoogleFont('IBM Plex Mono', 'Mono', [400, 500, 600, 700], 700),
+  makeGoogleFont('Space Mono', 'Mono', [400, 700], 700),
+  makeGoogleFont('Roboto Mono', 'Mono', [400, 500, 600, 700], 700),
+  makeGoogleFont('Inconsolata', 'Mono', [400, 500, 600, 700, 800, 900], 700),
+];
+
+export const ALL_CATALOG_FONTS = [...BUILTIN_FONTS, ...GOOGLE_FONTS];
+
 const parsedFontCache = new Map();
 const loadedFontFaces = new Set();
+const loadedGoogleStylesheets = new Set();
+
+export function createAdhocGoogleFont(fontName) {
+  const cleaned = (fontName || '').trim().replace(/\s+/g, ' ');
+  return makeGoogleFont(cleaned, 'Google', [400, 500, 600, 700], 700, false);
+}
 
 export function resolveFontMeta(fontId, customFonts = []) {
   return (
     customFonts.find((f) => f.id === fontId) ||
     BUILTIN_FONTS.find((f) => f.id === fontId) ||
+    GOOGLE_FONTS.find((f) => f.id === fontId) ||
     BUILTIN_FONTS[0]
   );
 }
@@ -203,13 +317,57 @@ export function resolveSupportedWeight(fontMeta, requestedWeight) {
   );
 }
 
+function injectGoogleFontStylesheet(meta) {
+  if (typeof document === 'undefined') return Promise.resolve();
+  const weightsStr = (meta.weights?.length ? meta.weights : [400]).join(';');
+  const key = `${meta.id}:${weightsStr}`;
+  if (loadedGoogleStylesheets.has(key)) return Promise.resolve();
+
+  const familyParam = encodeURIComponent(meta.name).replace(/%20/g, '+');
+  const href = `https://fonts.googleapis.com/css2?family=${familyParam}:wght@${weightsStr}&display=swap`;
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector(`link[data-google-font="${meta.id}"]`);
+    if (existing) {
+      loadedGoogleStylesheets.add(key);
+      resolve();
+      return;
+    }
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.googleFont = meta.id;
+    link.onload = () => {
+      loadedGoogleStylesheets.add(key);
+      resolve();
+    };
+    link.onerror = () => resolve();
+    document.head.appendChild(link);
+  });
+}
+
 export async function ensureFontFaceLoaded(fontId, weight, customFonts = []) {
   const meta = resolveFontMeta(fontId, customFonts);
   if (meta.isCustom) {
     if (document.fonts) await document.fonts.ready;
     return meta;
   }
+
   const resolvedWeight = resolveSupportedWeight(meta, weight);
+
+  if (meta.isGoogle) {
+    await injectGoogleFontStylesheet(meta);
+    if (document.fonts) {
+      try {
+        await document.fonts.load(`${resolvedWeight} 48px "${meta.name}"`);
+      } catch {
+        // Fallback if specific weight isn't supported on an adhoc Google font
+      }
+      await document.fonts.ready;
+    }
+    return meta;
+  }
+
   const key = `${meta.id}:${resolvedWeight}`;
   if (!loadedFontFaces.has(key)) {
     const loader = WOFF_LOADERS[key] || WOFF_LOADERS[`${meta.id}:${meta.defaultWeight}`];
@@ -238,6 +396,29 @@ export async function loadOpentypeFont(fontId, weight, customFonts = []) {
   if (parsedFontCache.has(key)) {
     return parsedFontCache.get(key);
   }
+
+  if (meta.isGoogle) {
+    const candidateWeights = Array.from(
+      new Set([resolvedWeight, meta.defaultWeight, 400])
+    );
+    for (const w of candidateWeights) {
+      const url = `https://cdn.jsdelivr.net/fontsource/fonts/${meta.id}@latest/latin-${w}-normal.woff`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const buf = await res.arrayBuffer();
+        const parsed = opentype.parse(buf);
+        parsedFontCache.set(key, parsed);
+        return parsed;
+      } catch {
+        // Try next candidate weight
+      }
+    }
+    throw new Error(
+      `Vector outline data for "${meta.name}" could not be fetched for Lottie export. Export as GIF/MP4/WebM or upload a .ttf/.otf/.woff file.`
+    );
+  }
+
   const loader = WOFF_LOADERS[key] || WOFF_LOADERS[`${meta.id}:${meta.defaultWeight}`];
   if (!loader) {
     throw new Error(`Font buffer not found for ${key}`);
@@ -274,4 +455,3 @@ export async function registerCustomFontFile(file) {
     opentypeFont: parsed,
   };
 }
-

@@ -6,7 +6,11 @@ import RightInspector from './components/RightInspector.jsx';
 import ExportModal from './components/ExportModal.jsx';
 import ShortcutsModal from './components/ShortcutsModal.jsx';
 import { ANIMATION_PRESETS, DEFAULT_PROJECT_STATE } from './engine/presets.js';
-import { ensureFontFaceLoaded, registerCustomFontFile } from './engine/fonts.js';
+import {
+  createAdhocGoogleFont,
+  ensureFontFaceLoaded,
+  registerCustomFontFile,
+} from './engine/fonts.js';
 import { computeCanvasDimensions, computeLayout, computeTimeline } from './engine/animator.js';
 
 function historyReducer(doc, action) {
@@ -197,6 +201,21 @@ export default function App() {
     }
   }, []);
 
+  const handleAddGoogleFont = useCallback(
+    (fontName) => {
+      const meta = createAdhocGoogleFont(fontName);
+      if (!meta.name) return;
+      setCustomFonts((prev) =>
+        prev.some((f) => f.id === meta.id) ? prev : [...prev, meta]
+      );
+      dispatch({
+        type: 'COMMIT',
+        updater: { fontId: meta.id, fontWeight: meta.defaultWeight },
+      });
+    },
+    []
+  );
+
   useEffect(() => {
     function onKeyDown(e) {
       const tag = document.activeElement?.tagName;
@@ -307,6 +326,7 @@ export default function App() {
           onChange={handleFieldChange}
           onBatchChange={handleBatchChange}
           onUploadFont={handleUploadFont}
+          onAddGoogleFont={handleAddGoogleFont}
           textAreaRef={textAreaRef}
           mobileHidden={mobilePanel !== 'inspector'}
         />
@@ -316,6 +336,7 @@ export default function App() {
         <ExportModal
           state={state}
           customFonts={customFonts}
+          onChangeFps={(fpsVal) => handleFieldChange('fps', fpsVal)}
           onClose={() => setExportOpen(false)}
         />
       )}

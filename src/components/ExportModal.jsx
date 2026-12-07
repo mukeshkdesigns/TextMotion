@@ -49,7 +49,7 @@ function slugifyName(name) {
     .replace(/^-|-$/g, '') || 'textmotion';
 }
 
-export default function ExportModal({ state, customFonts, onClose }) {
+export default function ExportModal({ state, customFonts, onChangeFps, onClose }) {
   const [format, setFormat] = useState('gif');
   const [maxSide, setMaxSide] = useState('full');
   const [loops, setLoops] = useState(1);
@@ -258,6 +258,28 @@ export default function ExportModal({ state, customFonts, onClose }) {
               )}
             </div>
           )}
+
+          <div>
+            <div className="field-label-row">
+              <span>Frame rate</span>
+              {isGif && (state.fps || 30) > 30 && (
+                <span className="field-value">Capped at 30 fps for GIF</span>
+              )}
+            </div>
+            <div className="segmented-control">
+              {[30, 60].map((fpsVal) => (
+                <button
+                  key={fpsVal}
+                  type="button"
+                  disabled={isExporting || (isGif && fpsVal > 30)}
+                  className={`segmented-btn${effectiveFps === fpsVal ? ' active' : ''}`}
+                  onClick={() => onChangeFps?.(fpsVal)}
+                >
+                  {fpsVal} fps
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="summary-pill">
             <span>

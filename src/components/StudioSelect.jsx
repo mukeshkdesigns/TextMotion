@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Plus, Search } from 'lucide-react';
 
 /**
  * Standard theme-aware custom dropdown used across inspector and modal controls.
+ * Supports optional search filtering and an optional custom action for unmatched queries.
  */
 export default function StudioSelect({
   id,
@@ -13,17 +14,43 @@ export default function StudioSelect({
   onChange,
   disabled = false,
   placeholder = 'Select...',
+  searchable = false,
+  searchPlaceholder = 'Search...',
+  onCustomSearchAction,
+  customSearchActionLabel,
 }) {
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
+  const searchInputRef = useRef(null);
   const optionRefs = useRef([]);
 
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [menuStyle, setMenuStyle] = useState(null);
   const [highlightedIdx, setHighlightedIdx] = useState(-1);
 
-  const selectedIndex = options.findIndex((o) => String(o.value) === String(value));
-  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : null;
+  const selectedOption = useMemo(
+    () => options.find((o) => String(o.value) === String(value)) || null,
+    [options, value]
+  );
+
+  const filteredOptions = useMemo(() => {
+    if (!searchable) return options;
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(
+      (opt) =>
+        opt.label.toLowerCase().includes(q) ||
+        (opt.meta && opt.meta.toLowerCase().includes(q))
+    );
+  }, [options, query, searchable]);
+
+  const trimmedQuery = query.trim();
+  const hasExactMatch = useMemo(() => {
+    if (!trimmedQuery) return true;
+    const q = trimmedQuery.toLowerCase();
+    return options.some((opt) => opt.label.toLowerCase() === q);
+  }, [options, trimmedQuery]);
 
   const updateMenuPosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -31,13 +58,13 @@ export default function StudioSelect({
     const rect = trigger.getBoundingClientRect();
     const gap = 4;
     const margin = 10;
-    const maxAllowed = 260;
+    const maxAllowed = searchable ? 310 : 260;
     const spaceBelow = window.innerHeight - rect.bottom - margin;
     const spaceAbove = rect.top - margin;
-    const openUpward = spaceBelow < 160 && spaceAbove > spaceBelow;
+    const openUpward = spaceBelow < 180 && spaceAbove > spaceBelow;
 
     const maxHeight = Math.max(
-      110,
+      140,
       Math.min(maxAllowed, openUpward ? spaceAbove - gap : spaceBelow - gap)
     );
 
@@ -50,22 +77,39 @@ export default function StudioSelect({
         ? { bottom: Math.round(window.innerHeight - rect.top + gap) }
         : { top: Math.round(rect.bottom + gap) }),
     });
-  }, []);
+  }, [searchable]);
 
   useLayoutEffect(() => {
     if (!open) return;
     updateMenuPosition();
-  }, [open, options.length, updateMenuPosition]);
+  }, [open, filteredOptions.length, updateMenuPosition]);
+
+  useEffect(() => {
+    if (!open) {
+      setQuery('');
+      return;
+    }
+
+    const activeIdx = filteredOptions.findIndex(
+      (o) => String(o.value) === String(value)
+    );
+    const initialIdx = activeIdx >= 0 ? activeIdx : filteredOptions.length > 0 ? 0 : -1;
+    setHighlightedIdx(initialIdx);
+
+    const raf = requestAnimationFrame(() => {
+      if (searchable && searchInputRef.current) {
+        searchInputRef.current.focus();
+      } else if (initialIdx >= 0) {
+        optionRefs.current[initialIdx]?.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
-    const initialIdx = selectedIndex >= 0 ? selectedIndex : 0;
-    setHighlightedIdx(initialIdx);
-    const raf = requestAnimationFrame(() => {
-      optionRefs.current[initialIdx]?.scrollIntoView({ block: 'nearest' });
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [open, selectedIndex]);
+    setHighlightedIdx(filteredOptions.length > 0 ? 0 : -1);
+  }, [query]);
 
   useEffect(() => {
     if (!open) return;
@@ -106,14 +150,20 @@ export default function StudioSelect({
     triggerRef.current?.focus();
   }
 
-  function handleTriggerKeyDown(e) {
+  function handleCustomAction() {
+    if (!onCustomSearchAction || !trimmedQuery) return;
+    onCustomSearchAction(trimmedQuery);
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function handleMenuKeyDown(e) {
     if (disabled) return;
 
     if (e.key === 'Escape') {
-      if (open) {
-        e.preventDefault();
-        setOpen(false);
-      }
+      e.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
       return;
     }
 
@@ -128,36 +178,48 @@ export default function StudioSelect({
         setOpen(true);
         return;
       }
-      if (!options.length) return;
+      if (!filteredOptions.length) return;
       const delta = e.key === 'ArrowDown' ? 1 : -1;
-      const base = highlightedIdx >= 0 ? highlightedIdx : Math.max(0, selectedIndex);
-      const next = (base + delta + options.length) % options.length;
+      const base = highlightedIdx >= 0 ? highlightedIdx : 0;
+      const next = (base + delta + filteredOptions.length) % filteredOptions.length;
       setHighlightedIdx(next);
       optionRefs.current[next]?.scrollIntoView({ block: 'nearest' });
       return;
     }
 
-    if (e.key === 'Home' && open && options.length) {
+    if (e.key === 'Home' && open && !searchable && filteredOptions.length) {
       e.preventDefault();
       setHighlightedIdx(0);
       optionRefs.current[0]?.scrollIntoView({ block: 'nearest' });
       return;
     }
 
-    if (e.key === 'End' && open && options.length) {
+    if (e.key === 'End' && open && !searchable && filteredOptions.length) {
       e.preventDefault();
-      const last = options.length - 1;
+      const last = filteredOptions.length - 1;
       setHighlightedIdx(last);
       optionRefs.current[last]?.scrollIntoView({ block: 'nearest' });
       return;
     }
 
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === 'Enter') {
       e.preventDefault();
       if (!open) {
         setOpen(true);
-      } else if (highlightedIdx >= 0 && options[highlightedIdx]) {
-        commitSelection(options[highlightedIdx]);
+      } else if (highlightedIdx >= 0 && filteredOptions[highlightedIdx]) {
+        commitSelection(filteredOptions[highlightedIdx]);
+      } else if (onCustomSearchAction && trimmedQuery && !hasExactMatch) {
+        handleCustomAction();
+      }
+      return;
+    }
+
+    if (e.key === ' ' && !searchable) {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+      } else if (highlightedIdx >= 0 && filteredOptions[highlightedIdx]) {
+        commitSelection(filteredOptions[highlightedIdx]);
       }
     }
   }
@@ -174,12 +236,9 @@ export default function StudioSelect({
         aria-expanded={open}
         aria-label={ariaLabel}
         onClick={() => !disabled && setOpen((prev) => !prev)}
-        onKeyDown={handleTriggerKeyDown}
+        onKeyDown={handleMenuKeyDown}
       >
-        <span
-          className="studio-select-value"
-          style={selectedOption?.style}
-        >
+        <span className="studio-select-value" style={selectedOption?.style}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <span className="studio-select-end">
@@ -200,41 +259,78 @@ export default function StudioSelect({
             role="listbox"
             aria-label={ariaLabel ? `${ariaLabel} options` : 'Options'}
           >
-            {options.map((opt, idx) => {
-              const isSelected = String(opt.value) === String(value);
-              const isHighlighted = idx === highlightedIdx;
-              return (
+            {searchable && (
+              <div className="studio-select-search-wrap">
+                <Search size={12} className="studio-select-search-icon" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  className="studio-select-search-input"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={handleMenuKeyDown}
+                  placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder}
+                />
+              </div>
+            )}
+
+            <div className="studio-select-list">
+              {filteredOptions.map((opt, idx) => {
+                const isSelected = String(opt.value) === String(value);
+                const isHighlighted = idx === highlightedIdx;
+                return (
+                  <button
+                    key={opt.value}
+                    ref={(el) => {
+                      optionRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    className={`studio-select-option${isSelected ? ' active' : ''}${
+                      isHighlighted ? ' highlighted' : ''
+                    }`}
+                    onMouseEnter={() => setHighlightedIdx(idx)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => commitSelection(opt)}
+                  >
+                    <span className="studio-select-option-label" style={opt.style}>
+                      {opt.label}
+                    </span>
+                    <span className="studio-select-end">
+                      {opt.meta && (
+                        <span className="studio-select-meta">{opt.meta}</span>
+                      )}
+                      {isSelected && <Check size={13} className="studio-select-check" />}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {filteredOptions.length === 0 && !onCustomSearchAction && (
+                <div className="studio-select-empty">No results found</div>
+              )}
+
+              {onCustomSearchAction && trimmedQuery && !hasExactMatch && (
                 <button
-                  key={opt.value}
-                  ref={(el) => {
-                    optionRefs.current[idx] = el;
-                  }}
                   type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  className={`studio-select-option${isSelected ? ' active' : ''}${
-                    isHighlighted ? ' highlighted' : ''
-                  }`}
-                  onMouseEnter={() => setHighlightedIdx(idx)}
+                  className="studio-select-custom-action"
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => commitSelection(opt)}
+                  onClick={handleCustomAction}
                 >
-                  <span className="studio-select-option-label" style={opt.style}>
-                    {opt.label}
-                  </span>
-                  <span className="studio-select-end">
-                    {opt.meta && (
-                      <span className="studio-select-meta">{opt.meta}</span>
-                    )}
-                    {isSelected && <Check size={13} className="studio-select-check" />}
+                  <Plus size={13} />
+                  <span>
+                    {customSearchActionLabel
+                      ? customSearchActionLabel(trimmedQuery)
+                      : `Load "${trimmedQuery}"`}
                   </span>
                 </button>
-              );
-            })}
+              )}
+            </div>
           </div>,
           document.body
         )}
     </div>
   );
 }
-

@@ -65,9 +65,15 @@ export function easeOutElastic(t) {
   return Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * c4) + 1;
 }
 
+export function easeInOutSmooth(t) {
+  const x = clamp(t, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
 export function applyEasing(t, easingMode) {
   if (easingMode === 'linear') return easeLinear(t);
   if (easingMode === 'snappy') return easeSnappySoft(t);
+  if (easingMode === 'easeInOut') return easeInOutSmooth(t);
   return easeSmooth(t);
 }
 
@@ -378,6 +384,21 @@ function createTextFill(ctx, layout, state) {
   return grad;
 }
 
+// Local-space gradient for units rendered after ctx.translate(unit.centerX + dx, unit.centerY + dy)
+function createUnitTextFill(ctx, layout, unit, state) {
+  if (!state.textGradientEnabled) {
+    return state.textColor || '#FFFFFF';
+  }
+  const x0 = layout.blockLeft - unit.centerX;
+  const y0 = layout.blockTop - unit.centerY;
+  const x1 = x0 + Math.max(1, layout.blockWidth);
+  const y1 = y0 + Math.max(1, layout.totalTextHeight);
+  const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+  grad.addColorStop(0, state.textColor || '#FFFFFF');
+  grad.addColorStop(1, state.textColor2 || '#60A5FA');
+  return grad;
+}
+
 function drawUnitText(ctx, unit, letterSpacingPx) {
   const startX = -unit.width / 2;
   const y = unit.baselineY - unit.centerY;
@@ -659,7 +680,7 @@ export function renderFrameToCanvas(ctx, width, height, state, timeSec, customFo
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
 
-    ctx.fillStyle = fillStyle;
+    ctx.fillStyle = createUnitTextFill(ctx, layout, unit, state);
     drawUnitText(ctx, unit, layout.letterSpacingPx);
 
     ctx.restore();

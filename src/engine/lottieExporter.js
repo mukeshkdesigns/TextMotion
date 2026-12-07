@@ -118,6 +118,9 @@ function makeEasingHandle(easingMode) {
   if (easingMode === 'linear') {
     return { o: { x: 0.5, y: 0.5 }, i: { x: 0.5, y: 0.5 } };
   }
+  if (easingMode === 'easeInOut') {
+    return { o: { x: 0.42, y: 0.0 }, i: { x: 0.58, y: 1.0 } };
+  }
   if (easingMode === 'snappy') {
     return { o: { x: 0.2, y: 1.0 }, i: { x: 0.25, y: 1.0 } };
   }
@@ -158,6 +161,7 @@ export async function generateLottieJson(state, customFonts = []) {
 
   const otFont = await loadOpentypeFont(state.fontId, state.fontWeight, customFonts);
   const fillColor = hexToLottieRgb(state.textColor);
+  const fillColor2 = hexToLottieRgb(state.textColor2 || '#60A5FA');
   const ease = state.easing || 'snappy';
   const styleId = state.styleId;
 
@@ -340,14 +344,47 @@ export async function generateLottieJson(state, customFonts = []) {
           ty: 'gr',
           it: [
             ...glyphShapes,
-            {
-              ty: 'fl',
-              c: { a: 0, k: fillColor },
-              o: { a: 0, k: 100 },
-              r: 1,
-              bm: 0,
-              nm: 'Fill',
-            },
+            state.textGradientEnabled
+              ? {
+                  ty: 'gf',
+                  o: { a: 0, k: 100 },
+                  r: 1,
+                  bm: 0,
+                  g: {
+                    p: 2,
+                    k: {
+                      a: 0,
+                      k: [
+                        0,
+                        fillColor[0],
+                        fillColor[1],
+                        fillColor[2],
+                        1,
+                        fillColor2[0],
+                        fillColor2[1],
+                        fillColor2[2],
+                      ],
+                    },
+                  },
+                  s: { a: 0, k: [layout.blockLeft - unit.centerX, layout.blockTop - unit.centerY] },
+                  e: {
+                    a: 0,
+                    k: [
+                      layout.blockLeft + layout.blockWidth - unit.centerX,
+                      layout.blockTop + layout.totalTextHeight - unit.centerY,
+                    ],
+                  },
+                  t: 1,
+                  nm: 'Gradient Fill',
+                }
+              : {
+                  ty: 'fl',
+                  c: { a: 0, k: fillColor },
+                  o: { a: 0, k: 100 },
+                  r: 1,
+                  bm: 0,
+                  nm: 'Fill',
+                },
             {
               ty: 'tr',
               p: { a: 0, k: [0, 0] },
